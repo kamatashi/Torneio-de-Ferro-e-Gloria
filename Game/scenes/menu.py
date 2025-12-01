@@ -1,17 +1,18 @@
 import pygame
 from Game.ui.button import Button
 from Game.scenes.scenes import Scene
-from Game.scenes.characterSelectionScene import CharacterSelectionScene
+
 
 class MenuScene(Scene):
     def __init__(self, game):
         super().__init__(game)
-        self.__title = self.font.render("Torneio de Ferro e Sangue", True, (225, 165, 0))  # Gold color
+        self.font = pygame.font.SysFont(None, 50) 
+        self.__title = self.font.render("Torneio de Ferro e Sangue", True, (225, 165, 0))
         self.__select_character_button = Button(
             self._screen_width // 2 - 100, 250, 200, 60, "Modo Normal",
             self.font, (200, 200, 200), (255, 255, 255)
         )
-        self.__tower_mode_button = Button(
+        self.tower_mode_button = Button(
             self._screen_width // 2 - 100, 350, 200, 60, "Modo Torre",
             self.font, (200, 200, 200), (255, 255, 255)
         )
@@ -20,7 +21,6 @@ class MenuScene(Scene):
         self.log("MenuScene initialized")  # Debug log
 
     def __load_background(self):
-        """Load and scale background image with fallback."""
         try:
             self.__background = pygame.image.load("public/torneio_ferro_e_sangue.png").convert()
             self.__background = pygame.transform.scale(self.__background, (self._screen_width, self._screen_height))
@@ -38,11 +38,12 @@ class MenuScene(Scene):
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 self.game.running = False
             if event.type == pygame.MOUSEBUTTONDOWN:
+                from Game.scenes.characterSelectionScene import CharacterSelectionScene
                 if self.__select_character_button.foi_clicado(event):
                     self.log("Modo Normal selected")
                     self.game.is_in_tower_mode = False
                     self.game.change_scene(CharacterSelectionScene(self.game))
-                elif self.__tower_mode_button.foi_clicado(event):
+                elif self.tower_mode_button.foi_clicado(event):
                     self.log("Modo Torre selected")
                     self.game.is_in_tower_mode = True
                     self.game.current_tower_floor = 0
@@ -52,14 +53,14 @@ class MenuScene(Scene):
         self.update_transition()  # Update fade-in
         mouse_pos = pygame.mouse.get_pos()
         self.__select_character_button.checar_hover(mouse_pos)
-        self.__tower_mode_button.checar_hover(mouse_pos)
+        self.tower_mode_button.checar_hover(mouse_pos)
 
     def draw(self, screen):
         screen.blit(self.__background, (0, 0))
-        if hasattr(self, '__dark_overlay'):
+        if hasattr(self, 'dark_overlay'):
             screen.blit(self.__dark_overlay, (0, 0))
         title_x = self._screen_width // 2 - self.__title.get_width() // 2
         screen.blit(self.__title, (title_x, 100))
         self.__select_character_button.desenhar(screen)
-        self.__tower_mode_button.desenhar(screen)
+        self.tower_mode_button.desenhar(screen)
         self.draw_transition(screen)  # Apply fade-in

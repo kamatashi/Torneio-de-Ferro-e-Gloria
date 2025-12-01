@@ -1,8 +1,6 @@
 import pygame
 import random
-from Game.ui.button import Button
 from Game.scenes.scenes import Scene
-from Game.scenes.menu import MenuScene
 from config import ARENA_GROUND_Y, CHARACTER_HEIGHT
 from Game.data.tower_data import TOWER_NORMAL
 from Game.data.character_data import CHARACTER_DATA
@@ -80,6 +78,7 @@ class GameplayScene(Scene):
         if self.__game_over: return
         for event in events:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
+                from Game.scenes.menu import MenuScene
                 self.game.change_scene(MenuScene(self.game))
 
             if self.__is_player_turn and not self.__is_action_in_progress:
@@ -119,6 +118,7 @@ class GameplayScene(Scene):
         if self.__game_over:
             if pygame.time.get_ticks() > self.__end_time:
                 if self.__tower_cleared:
+                    from Game.scenes.menu import MenuScene
                     self.game.change_scene(MenuScene(self.game))
                     return
 
@@ -126,12 +126,14 @@ class GameplayScene(Scene):
                     self.game.current_tower_floor += 1
                     
                     if self.game.current_tower_floor < len(TOWER_NORMAL):
+                        from Game.scenes.menu import MenuScene
                         self.game.change_scene(GameplayScene(self.game))
                     else:
                         self.__tower_cleared = True
                         self.__winner_text = self.__big_font.render("TORRE CONQUISTADA!", True, (255, 215, 0))
                         self.__end_time = pygame.time.get_ticks() + 4000
                 else:
+                    from Game.scenes.menu import MenuScene
                     self.game.change_scene(MenuScene(self.game))
             return 
 
