@@ -9,13 +9,12 @@ from Game.ui.health_bar import HealthBar
 from Game.ui.action_box import ActionBox
 
 class GameplayScene(Scene):
-    def __init__(self, game):
-        super().__init__(game)
-        
-        # --- CONFIGURAÇÃO INICIAL ---
+    def __init__(self, game_instance):
+        super().__init__(game_instance)
+        self.game_master = game_instance
         self.__font = pygame.font.SysFont(None, 40)
         self.__big_font = pygame.font.SysFont(None, 74)
-        self.__screen_width, self.__screen_height = self.game.screen.get_size()
+        self.__screen_width, self.__screen_height = self.game_master.screen.get_size()
         self.__clock = pygame.time.Clock()
 
         # Carregar fundo
@@ -24,10 +23,10 @@ class GameplayScene(Scene):
         
         # --- LÓGICA DE CRIAÇÃO DOS PERSONAGENS ---
         available_chars = list(CHARACTER_DATA.keys())
-        player_name = self.game.selected_character or random.choice(available_chars)
+        player_name = self.game_master.selected_character or random.choice(available_chars)
         
-        if self.game.is_in_tower_mode:
-            floor = self.game.current_tower_floor
+        if self.game_master.is_in_tower_mode:
+            floor = self.game_master.current_tower_floor
             if floor < len(TOWER_NORMAL):
                 opponent_name = TOWER_NORMAL[floor]
             else:
@@ -79,7 +78,7 @@ class GameplayScene(Scene):
         for event in events:
             if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
                 from Game.scenes.menu import MenuScene
-                self.game.change_scene(MenuScene(self.game))
+                self.game_master.change_scene(MenuScene(self.game_master))
 
             if self.__is_player_turn and not self.__is_action_in_progress:
                 selected_action = self.__action_box.handle_click(event)
@@ -119,22 +118,22 @@ class GameplayScene(Scene):
             if pygame.time.get_ticks() > self.__end_time:
                 if self.__tower_cleared:
                     from Game.scenes.menu import MenuScene
-                    self.game.change_scene(MenuScene(self.game))
+                    self.game.change_scene(MenuScene(self.game_master))
                     return
 
                 if self.__player_won and self.game.is_in_tower_mode:
-                    self.game.current_tower_floor += 1
+                    self.game_master.current_tower_floor += 1
                     
-                    if self.game.current_tower_floor < len(TOWER_NORMAL):
+                    if self.game_master.current_tower_floor < len(TOWER_NORMAL):
                         from Game.scenes.menu import MenuScene
-                        self.game.change_scene(GameplayScene(self.game))
+                        self.game_master.change_scene(GameplayScene(self.game_master))
                     else:
                         self.__tower_cleared = True
                         self.__winner_text = self.__big_font.render("TORRE CONQUISTADA!", True, (255, 215, 0))
                         self.__end_time = pygame.time.get_ticks() + 4000
                 else:
                     from Game.scenes.menu import MenuScene
-                    self.game.change_scene(MenuScene(self.game))
+                    self.game_master.change_scene(MenuScene(self.game_master))
             return 
 
         self.__player.update()

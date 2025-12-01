@@ -4,8 +4,9 @@ from Game.scenes.scenes import Scene
 
 
 class MenuScene(Scene):
-    def __init__(self, game):
-        super().__init__(game)
+    def __init__(self, game_instance):
+        super().__init__(game_instance)
+        self.game = game_instance
         self.font = pygame.font.SysFont(None, 50) 
         self.__title = self.font.render("Torneio de Ferro e Sangue", True, (225, 165, 0))
         self.__select_character_button = Button(

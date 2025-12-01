@@ -7,8 +7,10 @@ from Game.data.character_data import CHARACTER_DATA
 from Game.ui.text_box import TextBox
 
 class CharacterSelectionScene(Scene):
-    def __init__(self, game):
-        super().__init__(game)
+    def __init__(self, game_instance):
+        super().__init__(game_instance)
+        self.game = game_instance
+        self.game_master = game_instance
         self.__font = pygame.font.SysFont(None, 40)
         self.__font2 = pygame.font.SysFont(None, 30)
         self.__title = self.__font.render("Selecione o Lutador", True, (255, 255, 255))
@@ -41,7 +43,7 @@ class CharacterSelectionScene(Scene):
     def __load_background(self):
         try:
             background = pygame.image.load("public/fundo.jpeg").convert()
-            screen_size = self.game.screen.get_size()
+            screen_size = self.game_master.screen.get_size()
             background = pygame.transform.scale(background, screen_size)
         except FileNotFoundError:
             print("Erro: Imagem 'public/fundo.jpeg' não encontrada")
